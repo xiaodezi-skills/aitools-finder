@@ -2,18 +2,10 @@
 
 import { useState } from 'react'
 import { Search, Sparkles } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 export default function Hero() {
   const [searchQuery, setSearchQuery] = useState('')
-  const router = useRouter()
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery)}`)
-    }
-  }
 
   return (
     <section className="relative bg-gradient-to-br from-primary-600 via-primary-700 to-primary-800 text-white py-20 px-4">
@@ -34,7 +26,7 @@ export default function Hero() {
           Hand-picked and categorized for easy discovery.
         </p>
 
-        <form onSubmit={handleSearch} className="relative max-w-2xl mx-auto">
+        <div className="relative max-w-2xl mx-auto">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
@@ -44,25 +36,25 @@ export default function Hero() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
-            <button
-              type="submit"
-              className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-primary-600 text-white px-6 py-2 rounded-full hover:bg-primary-700 transition"
+            <Link
+              href={`/search?q=${encodeURIComponent(searchQuery)}`}
+              className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-primary-600 text-white px-6 py-2 rounded-full hover:bg-primary-700 transition inline-flex items-center"
             >
               Search
-            </button>
+            </Link>
           </div>
-        </form>
+        </div>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm">
           <span className="text-primary-200">Popular:</span>
           {['ChatGPT', 'Midjourney', 'Copilot', 'Claude'].map((tag) => (
-            <button
+            <Link
               key={tag}
-              onClick={() => router.push(`/search?q=${tag}`)}
+              href={`/search?q=${tag}`}
               className="px-3 py-1 bg-primary-500/30 rounded-full hover:bg-primary-500/50 transition"
             >
               {tag}
-            </button>
+            </Link>
           ))}
         </div>
       </div>

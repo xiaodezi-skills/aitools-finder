@@ -1,36 +1,33 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useState, useMemo } from 'react'
 import { tools } from '@/data/tools'
 import { Search, Filter, ExternalLink, Star } from 'lucide-react'
 import Fuse from 'fuse.js'
 
 export default function SearchPage() {
-  const searchParams = useSearchParams()
-  const initialQuery = searchParams.get('q') || ''
-  
-  const [query, setQuery] = useState(initialQuery)
-  const [results, setResults] = useState(tools)
+  const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
 
-  const fuse = new Fuse(tools, {
+  const fuse = useMemo(() => new Fuse(tools, {
     keys: ['name', 'description', 'tags', 'category'],
     threshold: 0.3,
-  })
+  }), [])
 
-  useEffect(() => {
+  const results = useMemo(() => {
+    let filtered = tools
+    
     if (query) {
       const searchResults = fuse.search(query)
-      setResults(searchResults.map(r => r.item))
-    } else {
-      setResults(tools)
+      filtered = searchResults.map(r => r.item)
     }
-  }, [query])
-
-  const filteredResults = filter === 'all' 
-    ? results 
-    : results.filter(t => t.pricing.toLowerCase() === filter)
+    
+    if (filter !== 'all') {
+      filtered = filtered.filter(t => t.pricing.toLowerCase() === filter)
+    }
+    
+    return filtered
+  }, [query, filter, fuse])
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -62,7 +59,7 @@ export default function SearchPage() {
               <option value="paid">Paid</option>
             </select>
             <span className="text-gray-500 text-sm">
-              {filteredResults.length} results found
+              {results.length} results found
             </span>
           </div>
         </div>
@@ -70,7 +67,7 @@ export default function SearchPage() {
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredResults.map((tool) => (
+          {results.map((tool) => (
             <div
               key={tool.id}
               className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg transition"
@@ -117,7 +114,7 @@ export default function SearchPage() {
           ))}
         </div>
 
-        {filteredResults.length === 0 && (
+        {results.length === 0 && (
           <div className="text-center py-12">
             <p className="text-gray-500 text-lg">No tools found matching your search.</p>
             <p className="text-gray-400 mt-2">Try different keywords or filters.</p>
