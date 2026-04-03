@@ -7,6 +7,8 @@ export interface Tool {
   pricing: 'Free' | 'Freemium' | 'Paid'
   featured?: boolean
   tags: string[]
+  affiliateUrl?: string
+  commission?: string
 }
 
 export const tools: Tool[] = [
@@ -262,7 +264,9 @@ export const tools: Tool[] = [
     url: 'https://notion.so',
     pricing: 'Paid',
     featured: true,
-    tags: ['writing', 'notes', 'productivity']
+    tags: ['writing', 'notes', 'productivity'],
+    affiliateUrl: 'https://www.notion.so/product/ai',
+    commission: 'Up to 50%'
   },
   {
     id: 'jasper',
